@@ -1,84 +1,58 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>फ्री AI वीडियो जनरेटर</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #111; color: #fff; margin: 0; padding: 20px; text-align: center; }
-    h1 { margin-top: 30px; }
-    textarea { width: 90%; max-width: 600px; height: 110px; padding: 12px; font-size: 16px; border-radius: 8px; border: none; }
-    button { margin-top: 15px; padding: 14px 32px; font-size: 18px; background: #ff5722; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
-    button:disabled { background: #777; cursor: not-allowed; }
-    #status { margin-top: 20px; font-size: 16px; min-height: 24px; }
-    video { margin-top: 20px; width: 90%; max-width: 600px; border-radius: 8px; }
-    #limit { color: #aaa; font-size: 14px; margin-top: 10px; }
-    .ad-box { margin: 30px auto; max-width: 600px; min-height: 90px; border: 1px dashed #444; color: #666; padding: 10px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>फ्री AI वीडियो जनरेटर</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #111; color: #fff; margin: 0; padding: 20px; text-align: center; }
+  h1 { margin-top: 30px; }
+  textarea { width: 90%; max-width: 600px; height: 110px; padding: 12px; font-size: 16px; border-radius: 8px; }
+  button { margin-top: 15px; padding: 14px 32px; font-size: 18px; background: #ff5722; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  button:disabled { background: #777; cursor: not-allowed; }
+  #status { margin-top: 20px; font-size: 16px; min-height: 24px; }
+  video { margin-top: 20px; width: 90%; max-width: 600px; border-radius: 8px; }
+  .ad-box { margin: 30px auto; max-width: 600px; min-height: 90px; border: 1px dashed #444; color: #666; }
+</style>
 </head>
 <body>
-  <h1>फ्री AI वीडियो जनरेटर</h1>
-  <p>अपना आइडिया लिखो और छोटा वीडियो बनाओ</p>
+<h1>फ्री AI वीडियो जनरेटर</h1>
+<p>अपना आइडिया लिखो और छोटा वीडियो बनाओ</p>
 
-  <textarea id="prompt" placeholder="जैसे: एक लाल ट्रक पहाड़ी रास्ते पर चल रहा है"></textarea><br>
-  <button id="btn" onclick="generate()">वीडियो बनाओ</button>
-  <div id="limit"></div>
-  <div id="status"></div>
-  <video id="player" controls style="display:none"></video>
+<textarea id="prompt" placeholder="जैसे: एक लाल ट्रक पहाड़ी रास्ते पर चल रहा है"></textarea><br>
+<button id="btn" onclick="generate()">वीडियो बनाओ</button>
+<div id="status"></div>
+<video id="player" controls style="display:none"></video>
 
-  <!-- यहाँ बाद में Google AdSense का कोड चिपकाना -->
-  <div class="ad-box">विज्ञापन की जगह</div>
+<div class="ad-box">विज्ञापन की जगह</div>
 
-  <script type="module">
-    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+<script>
+async function generate() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const status = document.getElementById("status");
+  const btn = document.getElementById("btn");
+  const player = document.getElementById("player");
 
-    // यहाँ अपने Hugging Face Space का नाम डालो, जैसे "username/space-name"
-    const SPACE_NAME = "अपना-username/अपना-space-नाम";
-    const DAILY_LIMIT = 3;
+  if (!prompt) {
+    status.textContent = "पहले अपना आइडिया लिखो।";
+    return;
+  }
 
-    function usedToday() {
-      const today = new Date().toDateString();
-      const saved = JSON.parse(localStorage.getItem("usage") || "{}");
-      return saved.date === today ? saved.count : 0;
-    }
-    function addUsage() {
-      const today = new Date().toDateString();
-      localStorage.setItem("usage", JSON.stringify({ date: today, count: usedToday() + 1 }));
-      showLimit();
-    }
-    function showLimit() {
-      document.getElementById("limit").textContent =
-        "आज बाकी फ्री वीडियो: " + Math.max(0, DAILY_LIMIT - usedToday());
-    }
-    showLimit();
+  btn.disabled = true;
+  player.style.display = "none";
+  status.textContent = "वीडियो बन रहा है, थोड़ा इंतज़ार करो...";
 
-    window.generate = async function () {
-      const prompt = document.getElementById("prompt").value.trim();
-      const status = document.getElementById("status");
-      const btn = document.getElementById("btn");
-      const player = document.getElementById("player");
+  try {
+    // यहाँ असली वीडियो API जोड़नी है।
+    // अभी सिर्फ़ टेस्ट के लिए 3 सेकंड रुककर संदेश दिखा रहा है।
+    await new Promise(r => setTimeout(r, 3000));
+    status.textContent = "अभी वीडियो API जुड़ी नहीं है। API जुड़ने पर वीडियो यहाँ दिखेगा।";
+  } catch (e) {
+    status.textContent = "कुछ गड़बड़ हो गई, फिर से कोशिश करो।";
+  }
 
-      if (!prompt) { status.textContent = "पहले कुछ लिखो।"; return; }
-      if (usedToday() >= DAILY_LIMIT) { status.textContent = "आज की फ्री लिमिट खत्म हो गई। कल फिर आना।"; return; }
-
-      btn.disabled = true;
-      status.textContent = "वीडियो बन रहा है, 1 से 3 मिनट लग सकते हैं...";
-      player.style.display = "none";
-
-      try {
-        const client = await Client.connect(SPACE_NAME);
-        const result = await client.predict("/predict", [prompt]);
-        const videoUrl = result.data[0].video?.url || result.data[0].url || result.data[0];
-        player.src = videoUrl;
-        player.style.display = "block";
-        status.textContent = "तैयार है!";
-        addUsage();
-      } catch (e) {
-        status.textContent = "कुछ गड़बड़ हुई या कतार लंबी है। थोड़ी देर बाद फिर कोशिश करो।";
-        console.error(e);
-      }
-      btn.disabled = false;
-    };
-  </script>
+  btn.disabled = false;
+}
+</script>
 </body>
 </html>
