@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>फ्री AI वीडियो जनरेटर</title>
+<style>
+  :root { --bg:#f6f4ef; --ink:#1d1d1b; --muted:#6a675f; --accent:#c8321e; --card:#ffffff; --line:#dedacf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17171a; --ink:#f1efe8; --muted:#a7a499; --accent:#ff6a4d; --card:#222226; --line:#34343a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
+  main { max-width:680px; margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:1.8rem; margin:0 0 6px; }
+  p.sub { margin:0 0 22px; color:var(--muted); }
+  textarea { width:100%; min-height:110px; padding:12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; resize:vertical; }
+  textarea:focus, button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  button { margin-top:12px; width:100%; padding:14px; font:inherit; font-weight:700; color:#fff; background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #status { margin:16px 0; min-height:1.5em; color:var(--muted); }
+  #status.err { color:var(--accent); }
+  video { width:100%; border-radius:8px; background:#000; display:none; }
+  .ad { margin:28px 0; min-height:100px; border:1px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.9rem; }
+  small { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>फ्री AI वीडियो जनरेटर</h1>
+  <p class="sub">अपना आइडिया अंग्रेज़ी में लिखो और छोटा वीडियो बनाओ।</p>
+
+  <textarea id="prompt" placeholder="जैसे: a red truck driving on a hilly road">a red truck driving on a hilly road</textarea>
+  <button id="go">वीडियो बनाओ</button>
+  <div id="status" role="status"></div>
+  <video id="out" controls playsinline></video>
+
+  <div class="ad">विज्ञापन की जगह</div>
+  <small>वीडियो बनने में 1–3 मिनट लग सकते हैं। भीड़ होने पर थोड़ी देर बाद फिर कोशिश करें।</small>
+</main>
+
+<script type="module">
+import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
+const btn = document.getElementById("go");
+const box = document.getElementById("prompt");
+const status = document.getElementById("status");
+const video = document.getElementById("out");
+
+function say(msg, isErr = false) {
+  status.textContent = msg;
+  status.className = isErr ? "err" : "";
+}
+
+btn.addEventListener("click", async () => {
+  const prompt = box.value.trim();
+  if (!prompt) { say("पहले कुछ लिखिए।", true); return; }
+
+  btn.disabled = true;
+  video.style.display = "none";
+  say("वीडियो बन रहा है, कृपया रुकिए…");
+
+  try {
+    const client = await Client.connect("Lightricks/ltx-video-distilled");
+    const result = await client.predict("/text_to_video", {
+      prompt: prompt,
+      negative_prompt: "worst quality, inconsistent motion, blurry, jittery, distorted",
+      input_image_filepath: null,
+      input_video_filepath: null,
+      height_ui: 512,
+      width_ui: 704,
+      mode: "text-to-video",
+      duration_ui: 2,
+      ui_frames_to_use: 9,
+      seed_ui: 42,
+      randomize_seed: true,
+      ui_guidance_scale: 1,
+      improve_texture_flag: true
+    });
+
+    const first = result.data[0];
+    const url = (first && first.video && first.video.url) || (first && first.url) || (first && first.video);
+    if (!url) throw new Error("वीडियो का लिंक नहीं मिला");
+
+    video.src = url;
+    video.style.display = "block";
+    say("तैयार है!");
+  } catch (e) {
+    console.error(e);
+    say("गड़बड़ी हुई: " + (e && e.message ? e.message : e), true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
